@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>LET'S SHOOT!</title>
+
+  <style>
+    :root {
+      --button-width: 248px;
+      --button-height: 64px;
+      --radius: 999px;
+      --text: #111111;
+      --glass: rgba(255, 255, 255, 0.17);
+      --edge: rgba(255, 255, 255, 0.92);
+      --edge-dim: rgba(90, 90, 90, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-height: 120px;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 26px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .specular-button {
+      position: relative;
+      isolation: isolate;
+      display: inline-grid;
+      place-items: center;
+      width: min(var(--button-width), calc(100vw - 52px));
+      min-height: var(--button-height);
+      padding: 18px 34px;
+      border: 0;
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,0.34),
+          rgba(255,255,255,0.08) 42%,
+          rgba(255,255,255,0.18)
+        );
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.88),
+        inset 0 -1px 1px rgba(20,20,20,0.14),
+        0 12px 30px rgba(0,0,0,0.18);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      cursor: pointer;
+      transform: translateZ(0);
+      transition:
+        transform 160ms ease,
+        box-shadow 220ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .specular-button::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: -1.5px;
+      padding: 1.5px;
+      border-radius: inherit;
+      background:
+        conic-gradient(
+          from var(--shine-angle, 215deg),
+          transparent 0deg,
+          transparent 70deg,
+          var(--edge-dim) 106deg,
+          var(--edge) 126deg,
+          rgba(255,255,255,0.15) 145deg,
+          transparent 175deg,
+          transparent 250deg,
+          var(--edge-dim) 286deg,
+          var(--edge) 306deg,
+          rgba(255,255,255,0.12) 326deg,
+          transparent 360deg
+        );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.98;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+      animation: specular-spin 5.8s linear infinite;
+      pointer-events: none;
+    }
+
+    .specular-button::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 1px;
+      border-radius: inherit;
+      background:
+        radial-gradient(
+          circle at var(--pointer-x, 25%) var(--pointer-y, 20%),
+          rgba(255,255,255,0.34),
+          transparent 38%
+        );
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .specular-button__label {
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      font-size: clamp(0.86rem, 3.7vw, 1.02rem);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.18em;
+      text-indent: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .specular-button:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.96),
+        inset 0 -1px 1px rgba(20,20,20,0.12),
+        0 16px 38px rgba(0,0,0,0.23);
+    }
+
+    .specular-button:active {
+      transform: scale(0.975);
+    }
+
+    .specular-button:focus-visible {
+      outline: 2px solid rgba(20,20,20,0.7);
+      outline-offset: 4px;
+    }
+
+    @property --shine-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 215deg;
+    }
+
+    @keyframes specular-spin {
+      to {
+        --shine-angle: 575deg;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .specular-button::before {
+        animation: none;
+      }
+
+      .specular-button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a
+    class="specular-button"
+    id="bookButton"
+    href="https://www.missilephoto.com/book"
+    target="_top"
+    rel="noopener"
+    aria-label="Book a photoshoot with Missile Studios"
+  >
+    <span class="specular-button__label">LET’S SHOOT!</span>
+  </a>
+
+  <script>
+    const button = document.getElementById('bookButton');
+
+    button.addEventListener('pointermove', (event) => {
+      const rect = button.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+      button.style.setProperty('--pointer-x', `${x}%`);
+      button.style.setProperty('--pointer-y', `${y}%`);
+    });
+
+    button.addEventListener('pointerleave', () => {
+      button.style.setProperty('--pointer-x', '25%');
+      button.style.setProperty('--pointer-y', '20%');
+    });
+  </script>
+</body>
+</html>
